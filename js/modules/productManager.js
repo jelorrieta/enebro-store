@@ -36,10 +36,16 @@ class ProductManager {
             const response = await get_categories();
 
             // Mantener compatibilidad con la estructura anterior
-            this.categorias = response.categorias || [];
+            const respuesta = Array.isArray(response) ? { categorias: response } : (response || {});
+            console.log('Respuesta de categorías:', respuesta);
+
+            this.categorias = respuesta.categorias || [];
 
             // Nueva estructura jerárquica
-            this.categoriasTree = response.categoriasTree || [];
+            const arbolCrudo = normalizarListaCategorias(respuesta.categoriasTree);
+            this.categoriasTree = arbolCrudo.length > 0
+                ? arbolCrudo
+                : normalizarListaCategorias(this.categorias);
 
             return this.categoriasTree;
 
@@ -331,6 +337,32 @@ class ProductManager {
 
         return ruta.join(' > ');
     }
+}
+
+/**
+ * Normaliza una lista de categorías a una lista plana con parent_id (null en raíces).
+ * Acepta un JSON en string, una lista plana o una lista anidada con "children".
+ */
+function normalizarListaCategorias(datos) {
+    if (typeof datos === 'string') {
+        try { datos = JSON.parse(datos); } catch (e) { return []; }
+    }
+    if (!Array.isArray(datos)) return [];
+
+    const plana = [];
+    const recorrer = (lista, parentId) => {
+        lista.forEach(c => {
+            const { children, ...resto } = c;
+            const padre = resto.parent_id ?? parentId ?? null;
+            plana.push({ ...resto, parent_id: padre });
+            if (Array.isArray(children) && children.length > 0) {
+                recorrer(children, resto.id);
+            }
+        });
+    };
+    recorrer(datos, null);
+
+    return plana;
 }
 
 // Crear instancia global del gestor de productos
