@@ -10,6 +10,9 @@ async function inicializarTienda() {
         // Cargar productos
         const productos = await productManager.cargarProductos();
 
+        // Cargar categorías
+        await productManager.cargarCategorias();
+
         // Mostrar productos
         mostrarProductos();
 
@@ -19,6 +22,7 @@ async function inicializarTienda() {
         }
 
         console.log('Tienda inicializada correctamente');
+
     } catch (error) {
         console.error('Error al inicializar tienda:', error);
         mostrarAdvertencia('Error al cargar los productos. Verifica tu conexión a internet.');
@@ -37,27 +41,37 @@ function mostrarProductos() {
         return;
     }
 
-    contenedor.innerHTML = productos.map(producto => `
-        <article class="producto">
-            <img src="${producto.imgsrc || 'https://via.placeholder.com/250'}" alt="${producto.name}" class="producto-imagen">
-            <h2>${producto.name}</h2>
-            <p class="producto-descripcion">${producto.description ?? ''}</p>
-            <div class="producto-info">
-                <span class="producto-precio">$${Math.round(Number(producto.price)).toLocaleString('es-CL')}</span>
-                ${producto.sku ? `<span class="producto-sku">SKU: ${producto.sku}</span>` : ''}
-            </div>
-            ${producto.aroma && producto.aroma.length > 0 ? `
-                <div class="producto-aromas">
-                    <strong>Aromas:</strong> ${producto.aroma.join(', ')}
+    contenedor.innerHTML = productos.map(producto => {
+        const nombreCategoria = productManager.obtenerRutaCategoria(producto.category_id) || 'Sin categoría';
+        return `
+            <article class="producto">
+                <img src="${producto.imgsrc || 'https://via.placeholder.com/250'}" alt="${producto.name}" class="producto-imagen">
+
+                <h2>${producto.name}</h2>
+
+                <span class="producto-categoria">${nombreCategoria}</span>
+
+                <p class="producto-descripcion">${producto.description ?? ''}</p>
+
+                <div class="producto-info">
+                    <span class="producto-precio">$${Math.round(Number(producto.price)).toLocaleString('es-CL')}</span>
+                    ${producto.sku ? `<span class="producto-sku">SKU: ${producto.sku}</span>` : ''}
                 </div>
-            ` : ''}
-            ${producto.color && producto.color.length > 0 ? `
-                <div class="producto-colores">
-                    <strong>Colores:</strong> ${producto.color.join(', ')}
-                </div>
-            ` : ''}
-        </article>
-    `).join('');
+
+                ${producto.aroma && producto.aroma.length > 0 ? `
+                    <div class="producto-aromas">
+                        <strong>Aromas:</strong> ${producto.aroma.join(', ')}
+                    </div>
+                ` : ''}
+
+                ${producto.color && producto.color.length > 0 ? `
+                    <div class="producto-colores">
+                        <strong>Colores:</strong> ${producto.color.join(', ')}
+                    </div>
+                ` : ''}
+            </article>
+        `;
+    }).join('');
 }
 
 /**

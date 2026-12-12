@@ -7,6 +7,7 @@ class ProductManager {
     constructor() {
         this.productos = [];
         this.categorias = [];
+        this.categoriasTree = [];
         this.productosFiltrados = [];
     }
 
@@ -32,12 +33,22 @@ class ProductManager {
      */
     async cargarCategorias() {
         try {
-            this.categorias = await get_categories();
-            return this.categorias;
+            const response = await get_categories();
+
+            // Mantener compatibilidad con la estructura anterior
+            this.categorias = response.categorias || [];
+
+            // Nueva estructura jerárquica
+            this.categoriasTree = response.categoriasTree || [];
+
+            return this.categoriasTree;
+
         } catch (error) {
             console.error('Error al cargar categorías:', error);
-            // Las categorías por defecto se retornan desde api.js
+
             this.categorias = [];
+            this.categoriasTree = [];
+
             return [];
         }
     }
@@ -205,6 +216,77 @@ class ProductManager {
      */
     obtenerCategorias() {
         return this.categorias;
+    }
+    /**
+     * Obtiene las categorías raíz
+     */
+    obtenerCategoriasRaiz() {
+        return this.categoriasTree.filter(c => c.parent_id === null);
+    }
+
+    /**
+     * Obtiene las categorías hijas de una categoría
+     */
+    obtenerCategoriasHijas(parentId) {
+        return this.categoriasTree.filter(c => c.parent_id === parentId);
+    }
+
+    /**
+     * Obtiene una categoría del árbol por ID
+     */
+    obtenerCategoriaTree(categoriaId) {
+        return this.categoriasTree.find(c => c.id === categoriaId);
+    }
+
+    /**
+     * Construye el árbol jerárquico anidado
+     */
+    obtenerArbolCategorias() {
+        const categorias = this.categoriasTree.map(c => ({
+            ...c,
+            children: []
+        }));
+
+        const mapa = new Map(
+            categorias.map(c => [c.id, c])
+        );
+
+        const raices = [];
+
+        categorias.forEach(categoria => {
+            if (categoria.parent_id === null) {
+                raices.push(categoria);
+            } else {
+                const padre = mapa.get(categoria.parent_id);
+
+                if (padre) {
+                    padre.children.push(categoria);
+                }
+            }
+        });
+
+        return raices;
+    }
+
+    /**
+     * Obtiene todas las categorías jerárquicas
+     */
+    obtenerCategoriasTree() {
+        return this.categoriasTree;
+    }
+    obtenerRutaCategoria(categoriaId) {
+        const ruta = [];
+        let categoria = this.categoriasTree.find(c => c.id === categoriaId);
+
+        while (categoria) {
+            ruta.unshift(categoria.name);
+
+            categoria = categoria.parent_id
+                ? this.categoriasTree.find(c => c.id === categoria.parent_id)
+                : null;
+        }
+
+        return ruta.join(' > ');
     }
 }
 
