@@ -18,12 +18,30 @@
     </header>
 
     <main class="tienda-main">
-        <h2>Productos</h2>
-        <div id="productos"></div>
+        <div class="tienda-layout">
+            <aside class="menu-categorias">
+                <button type="button" id="menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="menu-categorias-contenido">
+                    ☰ Categorías
+                </button>
+                <div id="menu-categorias-contenido" class="menu-categorias-contenido">
+                    <h3>Categorías</h3>
+                    <nav id="menu-categorias" aria-label="Categorías de productos"></nav>
+                </div>
+            </aside>
+
+            <section class="tienda-contenido">
+                <div class="tienda-contenido-header">
+                    <h2 id="titulo-productos">Productos</h2>
+                    <span id="contador-productos" class="contador-productos"></span>
+                </div>
+                <div id="productos"></div>
+            </section>
+        </div>
     </main>
 
     <script src="js/modules/api.js"></script>
     <script src="js/modules/productManager.js"></script>
+    <script src="js/modules/categoryMenu.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

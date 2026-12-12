@@ -173,6 +173,49 @@ class ProductManager {
     }
 
     /**
+     * Obtiene los IDs de una categoría y de todos sus descendientes
+     * @param {string|number} categoriaId - ID de la categoría
+     * @returns {Set<string>} Conjunto de IDs (como string)
+     */
+    obtenerIdsDescendientes(categoriaId) {
+        const ids = new Set([String(categoriaId)]);
+        const pendientes = [String(categoriaId)];
+
+        while (pendientes.length > 0) {
+            const actual = pendientes.pop();
+            this.categoriasTree.forEach(c => {
+                if (c.parent_id !== null && c.parent_id !== undefined &&
+                    String(c.parent_id) === actual && !ids.has(String(c.id))) {
+                    ids.add(String(c.id));
+                    pendientes.push(String(c.id));
+                }
+            });
+        }
+
+        return ids;
+    }
+
+    /**
+     * Filtra productos por categoría incluyendo sus subcategorías
+     * @param {string|number|null} categoriaId - ID de la categoría (null = todas)
+     */
+    filtrarPorCategoriaJerarquica(categoriaId) {
+        if (categoriaId === null || categoriaId === undefined || categoriaId === '') {
+            this.productosFiltrados = [...this.productos];
+            return this.productosFiltrados;
+        }
+
+        const ids = this.obtenerIdsDescendientes(categoriaId);
+        this.productosFiltrados = this.productos.filter(producto =>
+            producto.category_id !== null &&
+            producto.category_id !== undefined &&
+            ids.has(String(producto.category_id))
+        );
+
+        return this.productosFiltrados;
+    }
+
+    /**
      * Obtiene un producto por ID
      * @param {string} productId - ID del producto
      */

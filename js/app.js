@@ -13,6 +13,10 @@ async function inicializarTienda() {
         // Cargar categorías
         await productManager.cargarCategorias();
 
+        // Menú jerárquico de categorías
+        configurarMenuCategorias();
+        renderizarMenuCategorias();
+
         // Mostrar productos
         mostrarProductos();
 
@@ -34,7 +38,19 @@ async function inicializarTienda() {
  */
 function mostrarProductos() {
     const contenedor = document.getElementById('productos');
-    const productos = productManager.obtenerTodosProductos();
+    const productos = productManager.obtenerProductosFiltrados();
+
+    // Título y contador según la categoría seleccionada
+    const titulo = document.getElementById('titulo-productos');
+    const contador = document.getElementById('contador-productos');
+    if (titulo) {
+        titulo.textContent = categoriaSeleccionada !== null
+            ? (productManager.obtenerRutaCategoria(categoriaSeleccionada) || 'Productos')
+            : 'Productos';
+    }
+    if (contador) {
+        contador.textContent = `${productos.length} ${productos.length === 1 ? 'producto' : 'productos'}`;
+    }
 
     if (productos.length === 0) {
         contenedor.innerHTML = '<p class="sin-productos">No hay productos disponibles</p>';
