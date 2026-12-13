@@ -97,10 +97,12 @@ function renderizarMenuCategorias() {
 /**
  * Selecciona una categoría y actualiza menú y productos
  */
-function seleccionarCategoria(categoriaId, mantenerMenuAbierto = false) {
+function seleccionarCategoria(categoriaId) {
     categoriaSeleccionada = (categoriaId === '' || categoriaId == null) ? null : categoriaId;
 
-    if (categoriaSeleccionada !== null) {
+    // En móvil el segundo nivel solo se abre con la flecha; en escritorio se mantiene el comportamiento anterior
+    const esMovil = window.matchMedia('(max-width: 768px)').matches;
+    if (categoriaSeleccionada !== null && !esMovil) {
         categoriasExpandidas.add(String(categoriaSeleccionada));
     }
 
@@ -108,8 +110,7 @@ function seleccionarCategoria(categoriaId, mantenerMenuAbierto = false) {
     renderizarMenuCategorias();
     mostrarProductos();
 
-    // Cerrar menú desplegable en móvil (salvo que se haya expandido una categoría con subcategorías)
-    if (mantenerMenuAbierto) return;
+    // Cerrar menú desplegable en móvil
     document.getElementById('menu-categorias-contenido')?.classList.remove('abierto');
     document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');
 }
@@ -136,11 +137,7 @@ function configurarMenuCategorias() {
 
         const btnCategoria = e.target.closest('[data-categoria]');
         if (btnCategoria) {
-            // En móvil, al tocar una categoría con subcategorías se expande
-            // (y el menú permanece abierto) para no depender de la flecha pequeña.
-            const esMovil = window.matchMedia('(max-width: 768px)').matches;
-            const tieneHijos = !!btnCategoria.closest('.menu-item')?.querySelector(':scope > .menu-hijos');
-            seleccionarCategoria(btnCategoria.dataset.categoria, esMovil && tieneHijos);
+            seleccionarCategoria(btnCategoria.dataset.categoria);
         }
     });
 

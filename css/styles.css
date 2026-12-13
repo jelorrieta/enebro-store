@@ -876,6 +876,30 @@ textarea {
         display: none;
     }
 
+    /* Flecha grande a la derecha para abrir el segundo nivel */
+    .menu-categoria {
+        padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-md);
+    }
+
+    .menu-expandir,
+    .menu-expandir-vacio {
+        order: 2;
+        flex: 0 0 3.25rem;
+        width: 3.25rem;
+        height: 2.75rem;
+    }
+
+    .menu-expandir {
+        font-size: 1.75rem;
+        line-height: 1;
+        border-left: 1px solid var(--color-border);
+        border-radius: 0;
+    }
+
+    .menu-item-fila.activa .menu-expandir {
+        border-left-color: rgba(255, 255, 255, 0.35);
+    }
+
     h1 {
         font-size: 2rem;
     }
