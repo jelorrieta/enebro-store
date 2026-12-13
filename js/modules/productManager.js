@@ -32,25 +32,39 @@ class ProductManager {
      * Carga todas las categorías desde la API
      */
     async cargarCategorias() {
+        console.log('[Categorías][Manager] Iniciando carga de categorías...');
         try {
             const response = await get_categories();
 
             // Mantener compatibilidad con la estructura anterior
             const respuesta = Array.isArray(response) ? { categorias: response } : (response || {});
-            console.log('Respuesta de categorías:', respuesta);
+            console.log('[Categorías][Manager] Respuesta de categorías:', respuesta);
 
             this.categorias = respuesta.categorias || [];
+            console.log(`[Categorías][Manager] Categorías planas: ${this.categorias.length}`);
 
             // Nueva estructura jerárquica
             const arbolCrudo = normalizarListaCategorias(respuesta.categoriasTree);
-            this.categoriasTree = arbolCrudo.length > 0
-                ? arbolCrudo
-                : normalizarListaCategorias(this.categorias);
+            console.log(`[Categorías][Manager] Categorías en categoriasTree (normalizadas): ${arbolCrudo.length}`);
+
+            if (arbolCrudo.length > 0) {
+                this.categoriasTree = arbolCrudo;
+            } else {
+                console.warn('[Categorías][Manager] categoriasTree vacío o ausente, se construye desde la lista plana.');
+                this.categoriasTree = normalizarListaCategorias(this.categorias);
+            }
+
+            const raices = this.categoriasTree.filter(c => c.parent_id === null).length;
+            console.log(`[Categorías][Manager] Carga completada. Total: ${this.categoriasTree.length} | Raíces: ${raices}`, this.categoriasTree);
+
+            if (this.categoriasTree.length === 0) {
+                console.warn('[Categorías][Manager] No se obtuvo ninguna categoría.');
+            }
 
             return this.categoriasTree;
 
         } catch (error) {
-            console.error('Error al cargar categorías:', error);
+            console.error('[Categorías][Manager] Error al cargar categorías:', error);
 
             this.categorias = [];
             this.categoriasTree = [];

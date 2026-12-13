@@ -11,9 +11,12 @@ async function inicializarTienda() {
         const productos = await productManager.cargarProductos();
 
         // Cargar categorías
-        await productManager.cargarCategorias();
+        console.log('[Categorías][App] Cargando categorías (productos ya cargados:', productos.length, ')');
+        const categorias = await productManager.cargarCategorias();
+        console.log('[Categorías][App] Categorías cargadas:', categorias.length);
 
         // Menú jerárquico de categorías
+        console.log('[Categorías][App] Configurando y renderizando menú de categorías...');
         configurarMenuCategorias();
         renderizarMenuCategorias();
 

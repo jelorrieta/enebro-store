@@ -38,22 +38,29 @@ async function get_products() {
  * @returns {Promise<Array>} Lista de categorías
  */
 async function get_categories() {
+    const url = `${API_URL}/api/categorias`;
+    console.log('[Categorías][API] Solicitando categorías a:', url);
     try {
-        const response = await fetch(`${API_URL}/api/categorias`, {
+        const response = await fetch(url, {
             method: 'GET',
             mode: 'cors',
             credentials: 'omit'
         });
+        console.log('[Categorías][API] Respuesta recibida:', response.status, response.statusText, '| ok:', response.ok);
         
         if (!response.ok) {
-            console.warn(`Respuesta no OK al obtener categorías: ${response.status} ${response.statusText}`);
+            console.warn(`[Categorías][API] Respuesta no OK al obtener categorías: ${response.status} ${response.statusText}. Se usan categorías por defecto.`);
             return DEFAULT_CATEGORIES;
         }
         
         const data = await response.json();
+        console.log('[Categorías][API] JSON recibido (tipo:', Array.isArray(data) ? 'array' : typeof data, '):', data);
+        if (!Array.isArray(data)) {
+            console.warn('[Categorías][API] La respuesta NO es un array. Se usan categorías por defecto.');
+        }
         return Array.isArray(data) ? data : DEFAULT_CATEGORIES;
     } catch (error) {
-        console.error('Error en get_categories (usando categorías por defecto):', error.message);
+        console.error('[Categorías][API] Error en get_categories (usando categorías por defecto):', error.message, error);
         // Retornar categorías por defecto en caso de error CORS
         return DEFAULT_CATEGORIES;
     }

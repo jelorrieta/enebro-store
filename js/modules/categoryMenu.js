@@ -69,10 +69,14 @@ function construirNivelMenu(categorias) {
  */
 function renderizarMenuCategorias() {
     const contenedor = document.getElementById('menu-categorias');
-    if (!contenedor) return;
+    if (!contenedor) {
+        console.warn('[Categorías][Menú] No se encontró el elemento #menu-categorias en el DOM.');
+        return;
+    }
 
     const arbol = productManager.obtenerArbolCategorias();
     const total = productManager.obtenerTodosProductos().length;
+    console.log(`[Categorías][Menú] Renderizando menú. Categorías raíz: ${arbol.length} | Total productos: ${total} | Seleccionada: ${categoriaSeleccionada}`, arbol);
 
     contenedor.innerHTML = `
         <ul class="menu-lista">
