@@ -112,7 +112,7 @@ const WHATSAPP_NUMERO = '56931970629';
  * Construye el enlace de WhatsApp con el nombre del producto que está viendo el cliente
  */
 function urlWhatsappProducto(producto) {
-    const mensaje = `Hola, estoy visitando tu página Enebro Store y quisiera tener más información acerca de tu producto ${producto.name}`;
+    const mensaje = `Hola, estoy visitando tu página Enebro Store y quisiera tener más información acerca del producto ${producto.name}`;
     return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
 }
 
