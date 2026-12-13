@@ -104,18 +104,6 @@ function mostrarProductos() {
 let productosMostrados = [];
 
 /**
- * Escapa caracteres HTML para evitar inyección en la descripción
- */
-function escaparHtml(texto) {
-    return String(texto)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-/**
  * Muestra el botón "Ver más" solo en los productos cuya descripción excede dos líneas
  */
 function actualizarBotonesVerMas() {
