@@ -60,7 +60,9 @@ function mostrarProductos() {
         return;
     }
 
-    contenedor.innerHTML = productos.map(producto => {
+    productosMostrados = productos;
+
+    contenedor.innerHTML = productos.map((producto, indice) => {
         const nombreCategoria = productManager.obtenerRutaCategoria(producto.category_id) || 'Sin categoría';
         return `
             <article class="producto">
@@ -70,7 +72,10 @@ function mostrarProductos() {
 
                 <span class="producto-categoria">${nombreCategoria}</span>
 
-                <p class="producto-descripcion">${producto.description ?? ''}</p>
+                <div class="producto-descripcion-wrap">
+                    <p class="producto-descripcion">${escaparHtml(producto.description ?? '')}</p>
+                    <button type="button" class="btn-ver-mas" data-indice="${indice}" hidden>Ver más</button>
+                </div>
 
                 <div class="producto-info">
                     <span class="producto-precio">$${Math.round(Number(producto.price)).toLocaleString('es-CL')}</span>
@@ -91,7 +96,80 @@ function mostrarProductos() {
             </article>
         `;
     }).join('');
+
+    actualizarBotonesVerMas();
 }
+
+// Productos actualmente renderizados (para el modal de descripción)
+let productosMostrados = [];
+
+/**
+ * Escapa caracteres HTML para evitar inyección en la descripción
+ */
+function escaparHtml(texto) {
+    return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
+ * Muestra el botón "Ver más" solo en los productos cuya descripción excede dos líneas
+ */
+function actualizarBotonesVerMas() {
+    document.querySelectorAll('.producto-descripcion-wrap').forEach(wrap => {
+        const descripcion = wrap.querySelector('.producto-descripcion');
+        const boton = wrap.querySelector('.btn-ver-mas');
+        if (!descripcion || !boton) return;
+        boton.hidden = !(descripcion.scrollHeight > descripcion.clientHeight + 1);
+    });
+}
+
+/**
+ * Abre un modal con la descripción completa del producto
+ */
+function abrirDescripcionCompleta(producto) {
+    cerrarDescripcionCompleta();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'descripcion-modal-overlay';
+    overlay.innerHTML = `
+        <div class="descripcion-modal" role="dialog" aria-modal="true">
+            <button type="button" class="descripcion-modal-cerrar" aria-label="Cerrar">&times;</button>
+            <h3>${escaparHtml(producto.name)}</h3>
+            <p class="descripcion-modal-texto">${escaparHtml(producto.description ?? '')}</p>
+        </div>
+    `;
+
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.classList.contains('descripcion-modal-cerrar')) {
+            cerrarDescripcionCompleta();
+        }
+    });
+
+    document.body.appendChild(overlay);
+}
+
+function cerrarDescripcionCompleta() {
+    const overlay = document.querySelector('.descripcion-modal-overlay');
+    if (overlay) overlay.remove();
+}
+
+document.addEventListener('click', (e) => {
+    const boton = e.target.closest('.btn-ver-mas');
+    if (!boton) return;
+    const producto = productosMostrados[Number(boton.dataset.indice)];
+    if (producto) abrirDescripcionCompleta(producto);
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') cerrarDescripcionCompleta();
+});
+
+window.addEventListener('resize', actualizarBotonesVerMas);
+window.addEventListener('load', actualizarBotonesVerMas);
 
 /**
  * Muestra un mensaje de error
