@@ -422,6 +422,31 @@ textarea {
     text-decoration: underline;
 }
 
+.btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-sm);
+    margin-top: auto;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: #25d366;
+    color: #fff;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-whatsapp:hover {
+    background: #1ebe5b;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.descripcion-modal .btn-whatsapp {
+    margin-top: var(--spacing-md);
+}
+
 /* Modal de descripción completa */
 .descripcion-modal-overlay {
     position: fixed;
