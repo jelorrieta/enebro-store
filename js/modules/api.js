@@ -106,6 +106,37 @@ async function create_category(name, parentId = null) {
 }
 
 /**
+ * Elimina una categoría
+ * @param {string} categoryId - ID (UUID) de la categoría
+ * @returns {Promise<Object>} Respuesta del servidor
+ */
+async function delete_category(categoryId) {
+    try {
+        const response = await fetch(`${API_URL}/api/categorias`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ p_id: categoryId })
+        });
+
+        if (!response.ok) {
+            let detalle = response.statusText;
+            try {
+                const body = await response.json();
+                if (body && body.error) detalle = body.error;
+            } catch (e) { /* respuesta sin JSON */ }
+            throw new Error(`Error al eliminar categoría en API: ${detalle}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error en delete_category:', error.message);
+        throw error;
+    }
+}
+
+/**
  * Crea un nuevo producto
  * @param {Object} productData - Datos del producto
  * @param {string} productData.p_name - Nombre del producto

@@ -31,6 +31,9 @@ async function inicializarAdmin() {
         // Llenar select de categorías
         llenarSelectCategorias();
 
+        // Mostrar listado de categorías
+        mostrarCategorias();
+
         // Mostrar productos
         mostrarProductos();
 
@@ -231,6 +234,7 @@ async function manejarCrearCategoria(e) {
         // Limpiar formulario y refrescar los selects con las categorías actualizadas
         e.target.reset();
         llenarSelectCategorias();
+        mostrarCategorias();
 
         mostrarExito('Categoría creada correctamente');
     } catch (error) {
@@ -238,6 +242,92 @@ async function manejarCrearCategoria(e) {
         mostrarError(`Error al crear la categoría: ${error.message}`);
     } finally {
         btnSubmit.disabled = false;
+    }
+}
+
+/**
+ * Escapa texto para insertarlo de forma segura en HTML
+ */
+function escaparHtmlAdmin(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/**
+ * Muestra el listado de categorías (Administrar categorías)
+ */
+function mostrarCategorias() {
+    const contenedor = document.getElementById('listaCategorias');
+    if (!contenedor) return;
+
+    const categorias = productManager.obtenerCategoriasParaSelect();
+
+    if (categorias.length === 0) {
+        contenedor.innerHTML = '<p class="sin-productos">No hay categorías para mostrar</p>';
+        return;
+    }
+
+    contenedor.innerHTML = `
+        <table class="tabla-productos-table">
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>Productos</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${categorias.map(categoria => {
+                    const cantidad = productManager
+                        .obtenerTodosProductos()
+                        .filter(p => p.category_id !== null && p.category_id !== undefined &&
+                            String(p.category_id) === String(categoria.id)).length;
+
+                    return `
+                        <tr class="categoria-fila" data-id="${escaparHtmlAdmin(categoria.id)}">
+                            <td class="categoria-nombre">${escaparHtmlAdmin(categoria.label)}</td>
+                            <td class="categoria-cantidad">${cantidad}</td>
+                            <td class="categoria-acciones">
+                                <button type="button" class="btn btn-small btn-delete" data-categoria-id="${escaparHtmlAdmin(categoria.id)}">Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('')}
+            </tbody>
+        </table>
+    `;
+
+    contenedor.querySelectorAll('button[data-categoria-id]').forEach(boton => {
+        boton.addEventListener('click', () => eliminarCategoria(boton.dataset.categoriaId));
+    });
+}
+
+/**
+ * Elimina una categoría
+ */
+async function eliminarCategoria(categoriaId) {
+    const nombre = productManager.obtenerRutaCategoria(categoriaId) || 'esta categoría';
+
+    if (!confirm(`¿Estás seguro de que deseas eliminar la categoría "${nombre}"?`)) {
+        return;
+    }
+
+    try {
+        await productManager.eliminarCategoria(categoriaId);
+
+        // Refrescar selects, listado de categorías y productos (categoría mostrada)
+        llenarSelectCategorias();
+        mostrarCategorias();
+        mostrarProductos();
+
+        mostrarExito('Categoría eliminada correctamente');
+    } catch (error) {
+        console.error('Error al eliminar categoría:', error);
+        mostrarError(`Error al eliminar la categoría: ${error.message}`);
     }
 }
 
@@ -435,6 +525,7 @@ async function eliminarProducto(productId) {
     try {
         await productManager.eliminarProducto(productId);
         mostrarProductos();
+        mostrarCategorias();
         mostrarExito('Producto eliminado correctamente');
     } catch (error) {
         console.error('Error al eliminar producto:', error);
@@ -512,6 +603,7 @@ async function refrescarProductos() {
         
         // Mostrar productos actualizados
         mostrarProductos();
+        mostrarCategorias();
         console.log('Productos mostrados en la tabla');
     } catch (error) {
         console.error('Error al refrescar productos:', error);

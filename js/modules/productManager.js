@@ -90,6 +90,21 @@ class ProductManager {
     }
 
     /**
+     * Elimina una categoría y recarga las categorías
+     * @param {string} categoriaId - ID de la categoría
+     */
+    async eliminarCategoria(categoriaId) {
+        try {
+            const resultado = await delete_category(categoriaId);
+            await this.cargarCategorias();
+            return resultado;
+        } catch (error) {
+            console.error('Error al eliminar categoría:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Crea un nuevo producto
      * @param {Object} datos - Datos del producto
      */
