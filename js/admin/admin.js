@@ -62,6 +62,12 @@ function mostrarUsuarioConectado() {
  * Configura los event listeners
  */
 function configurarEventListeners() {
+    // Formulario de crear categoría
+    const formCategoria = document.getElementById('formCrearCategoria');
+    if (formCategoria) {
+        formCategoria.addEventListener('submit', manejarCrearCategoria);
+    }
+
     // Formulario de crear producto
     const formCrear = document.getElementById('formCrearProducto');
     if (formCrear) {
@@ -154,6 +160,17 @@ function validarUrlImagenEnTiempoReal(e) {
 function llenarSelectCategorias() {
     const selectCategoria = document.getElementById('categoria');
     const selectFiltro = document.getElementById('filtroCategoria');
+    const selectPadre = document.getElementById('categoriaPadre');
+
+    // Limpiar opciones previas (conservando la primera opción por defecto)
+    [selectCategoria, selectFiltro, selectPadre].forEach(select => {
+        if (select) {
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
+        }
+    });
+
     const categorias = productManager.obtenerCategoriasParaSelect();
     console.log(`[Categorías][Admin] Llenando selects. Planas: ${productManager.obtenerCategorias().length} | Árbol: ${productManager.obtenerCategoriasTree().length} | Opciones: ${categorias.length}`, categorias);
     if (!selectCategoria) console.warn('[Categorías][Admin] No se encontró #categoria');
@@ -176,6 +193,51 @@ function llenarSelectCategorias() {
             option.textContent = categoria.label;
             selectFiltro.appendChild(option);
         });
+    }
+
+    if (selectPadre) {
+        categorias.forEach(categoria => {
+            const option = document.createElement('option');
+            option.value = categoria.id;
+            option.textContent = categoria.label;
+            selectPadre.appendChild(option);
+        });
+    }
+}
+
+/**
+ * Maneja el envío del formulario de crear categoría
+ */
+async function manejarCrearCategoria(e) {
+    e.preventDefault();
+
+    const inputNombre = document.getElementById('categoriaNombre');
+    const selectPadre = document.getElementById('categoriaPadre');
+    const btnSubmit = e.target.querySelector('button[type="submit"]');
+
+    const nombre = inputNombre.value.trim();
+    const parentId = selectPadre.value || null;
+
+    if (!nombre) {
+        mostrarError('El nombre de la categoría es requerido');
+        return;
+    }
+
+    try {
+        btnSubmit.disabled = true;
+
+        await productManager.crearCategoria(nombre, parentId);
+
+        // Limpiar formulario y refrescar los selects con las categorías actualizadas
+        e.target.reset();
+        llenarSelectCategorias();
+
+        mostrarExito('Categoría creada correctamente');
+    } catch (error) {
+        console.error('Error al crear categoría:', error);
+        mostrarError(`Error al crear la categoría: ${error.message}`);
+    } finally {
+        btnSubmit.disabled = false;
     }
 }
 

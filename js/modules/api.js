@@ -74,6 +74,38 @@ async function get_categories() {
 }
 
 /**
+ * Crea una nueva categoría
+ * @param {string} name - Nombre de la categoría
+ * @param {string|null} [parentId] - ID (UUID) de la categoría padre
+ * @returns {Promise<Object>} Categoría creada
+ */
+async function create_category(name, parentId = null) {
+    try {
+        const response = await fetch(`${API_URL}/api/categorias`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ name, parent_id: parentId || null })
+        });
+
+        if (!response.ok) {
+            let detalle = response.statusText;
+            try {
+                const body = await response.json();
+                if (body && body.error) detalle = body.error;
+            } catch (e) { /* respuesta sin JSON */ }
+            throw new Error(`Error al crear categoría en API: ${detalle}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error en create_category:', error.message);
+        throw error;
+    }
+}
+
+/**
  * Crea un nuevo producto
  * @param {Object} productData - Datos del producto
  * @param {string} productData.p_name - Nombre del producto

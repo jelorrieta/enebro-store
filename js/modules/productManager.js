@@ -74,6 +74,22 @@ class ProductManager {
     }
 
     /**
+     * Crea una nueva categoría y recarga las categorías
+     * @param {string} nombre - Nombre de la categoría
+     * @param {string|null} parentId - ID de la categoría padre (opcional)
+     */
+    async crearCategoria(nombre, parentId = null) {
+        try {
+            const resultado = await create_category(nombre, parentId);
+            await this.cargarCategorias();
+            return resultado;
+        } catch (error) {
+            console.error('Error al crear categoría:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Crea un nuevo producto
      * @param {Object} datos - Datos del producto
      */
