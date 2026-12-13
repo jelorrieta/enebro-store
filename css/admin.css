@@ -52,6 +52,40 @@
     background-color: rgba(255, 255, 255, 0.3);
 }
 
+/* Menú de navegación del administrador */
+.admin-menu {
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: 0 var(--spacing-2xl);
+    background: white;
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.admin-menu-link {
+    padding: var(--spacing-md) var(--spacing-lg);
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-menu-link:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.admin-menu-link.activo {
+    border-bottom-color: var(--color-secondary);
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .admin-menu {
+        padding: 0 var(--spacing-md);
+    }
+}
+
 .admin-main {
     max-width: 1400px;
     margin: 0 auto;

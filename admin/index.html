@@ -20,37 +20,12 @@
             </nav>
         </header>
 
+        <nav class="admin-menu" aria-label="Menú de administración">
+            <a href="index.html" class="admin-menu-link activo" aria-current="page">Productos</a>
+            <a href="categorias.html" class="admin-menu-link">Categorías</a>
+        </nav>
+
         <main class="admin-main">
-            <!-- Sección de Crear Categoría -->
-            <section class="admin-section">
-                <h2>Crear Nueva Categoría</h2>
-                <form id="formCrearCategoria" class="form-crear-producto">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="categoriaNombre">Nombre de la Categoría *</label>
-                            <input type="text" id="categoriaNombre" name="categoriaNombre" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="categoriaPadre">Categoría Padre</label>
-                            <select id="categoriaPadre" name="categoriaPadre">
-                                <option value="">Sin padre (categoría raíz)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Crear Categoría</button>
-                </form>
-            </section>
-
-            <!-- Sección de Administrar Categorías -->
-            <section class="admin-section">
-                <h2>Administrar categorías</h2>
-                <div id="listaCategorias" class="tabla-productos">
-                    <p class="cargando">Cargando categorías...</p>
-                </div>
-            </section>
-
             <!-- Sección de Crear Producto -->
             <section class="admin-section">
                 <h2>Crear Nuevo Producto</h2>
@@ -137,9 +112,10 @@
     </div>
 
     <script src="../js/modules/auth.js"></script>
-    <script src="../js/modules/api.js?v=5"></script>
-    <script src="../js/modules/productManager.js?v=5"></script>
+    <script src="../js/modules/api.js?v=6"></script>
+    <script src="../js/modules/productManager.js?v=6"></script>
     <script src="../js/modules/imageKit.js"></script>
-    <script src="../js/admin/admin.js?v=5"></script>
+    <script src="../js/admin/admin-common.js?v=6"></script>
+    <script src="../js/admin/admin.js?v=6"></script>
 </body>
 </html>

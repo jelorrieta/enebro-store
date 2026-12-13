@@ -1,20 +1,18 @@
 /**
- * Script principal del Administrador de Productos
+ * Script de la página de administración de productos
+ * (las utilidades comunes están en admin-common.js)
  */
 
 // Variables globales
 let productoEnEdicion = null;
 
 /**
- * Inicializa la aplicación del administrador
+ * Inicializa la aplicación del administrador de productos
  */
 async function inicializarAdmin() {
     try {
         // Verificar autenticación
-        if (!authManager.estaAutenticado()) {
-            window.location.href = 'login.html';
-            return;
-        }
+        if (!verificarAutenticacionAdmin()) return;
 
         // Mostrar información del usuario conectado
         mostrarUsuarioConectado();
@@ -30,9 +28,6 @@ async function inicializarAdmin() {
 
         // Llenar select de categorías
         llenarSelectCategorias();
-
-        // Mostrar listado de categorías
-        mostrarCategorias();
 
         // Mostrar productos
         mostrarProductos();
@@ -50,27 +45,9 @@ async function inicializarAdmin() {
 }
 
 /**
- * Muestra la información del usuario conectado
- */
-function mostrarUsuarioConectado() {
-    const usuario = authManager.obtenerUsuario();
-    const usuarioElement = document.getElementById('usuarioConectado');
-    
-    if (usuario && usuarioElement) {
-        usuarioElement.textContent = `👤 ${usuario.nombre}`;
-    }
-}
-
-/**
  * Configura los event listeners
  */
 function configurarEventListeners() {
-    // Formulario de crear categoría
-    const formCategoria = document.getElementById('formCrearCategoria');
-    if (formCategoria) {
-        formCategoria.addEventListener('submit', manejarCrearCategoria);
-    }
-
     // Formulario de crear producto
     const formCrear = document.getElementById('formCrearProducto');
     if (formCrear) {
@@ -115,22 +92,8 @@ function configurarEventListeners() {
     }
 
     // Botón de logout
-    const btnLogout = document.getElementById('btnLogout');
-    if (btnLogout) {
-        btnLogout.addEventListener('click', manejarLogout);
-    }
+    configurarLogout();
 }
-
-/**
- * Maneja el logout del usuario
- */
-function manejarLogout() {
-    if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-        authManager.logout();
-        window.location.href = 'login.html';
-    }
-}
-
 
 /**
  * Valida la URL de imagen en tiempo real
@@ -156,179 +119,16 @@ function validarUrlImagenEnTiempoReal(e) {
     }
 }
 
-
 /**
- * Llena el select de categorías
+ * Llena los selects de categorías (formulario de producto y filtro)
  */
 function llenarSelectCategorias() {
-    const selectCategoria = document.getElementById('categoria');
-    const selectFiltro = document.getElementById('filtroCategoria');
-    const selectPadre = document.getElementById('categoriaPadre');
-
-    // Limpiar opciones previas (conservando la primera opción por defecto)
-    [selectCategoria, selectFiltro, selectPadre].forEach(select => {
-        if (select) {
-            while (select.options.length > 1) {
-                select.remove(1);
-            }
-        }
-    });
-
     const categorias = productManager.obtenerCategoriasParaSelect();
     console.log(`[Categorías][Admin] Llenando selects. Planas: ${productManager.obtenerCategorias().length} | Árbol: ${productManager.obtenerCategoriasTree().length} | Opciones: ${categorias.length}`, categorias);
-    if (!selectCategoria) console.warn('[Categorías][Admin] No se encontró #categoria');
-    if (!selectFiltro) console.warn('[Categorías][Admin] No se encontró #filtroCategoria');
     if (categorias.length === 0) console.warn('[Categorías][Admin] No hay categorías para mostrar en los selects.');
 
-    if (selectCategoria) {
-        categorias.forEach(categoria => {
-            const option = document.createElement('option');
-            option.value = categoria.id;
-            option.textContent = categoria.label;
-            selectCategoria.appendChild(option);
-        });
-    }
-
-    if (selectFiltro) {
-        categorias.forEach(categoria => {
-            const option = document.createElement('option');
-            option.value = categoria.id;
-            option.textContent = categoria.label;
-            selectFiltro.appendChild(option);
-        });
-    }
-
-    if (selectPadre) {
-        categorias.forEach(categoria => {
-            const option = document.createElement('option');
-            option.value = categoria.id;
-            option.textContent = categoria.label;
-            selectPadre.appendChild(option);
-        });
-    }
-}
-
-/**
- * Maneja el envío del formulario de crear categoría
- */
-async function manejarCrearCategoria(e) {
-    e.preventDefault();
-
-    const inputNombre = document.getElementById('categoriaNombre');
-    const selectPadre = document.getElementById('categoriaPadre');
-    const btnSubmit = e.target.querySelector('button[type="submit"]');
-
-    const nombre = inputNombre.value.trim();
-    const parentId = selectPadre.value || null;
-
-    if (!nombre) {
-        mostrarError('El nombre de la categoría es requerido');
-        return;
-    }
-
-    try {
-        btnSubmit.disabled = true;
-
-        await productManager.crearCategoria(nombre, parentId);
-
-        // Limpiar formulario y refrescar los selects con las categorías actualizadas
-        e.target.reset();
-        llenarSelectCategorias();
-        mostrarCategorias();
-
-        mostrarExito('Categoría creada correctamente');
-    } catch (error) {
-        console.error('Error al crear categoría:', error);
-        mostrarError(`Error al crear la categoría: ${error.message}`);
-    } finally {
-        btnSubmit.disabled = false;
-    }
-}
-
-/**
- * Escapa texto para insertarlo de forma segura en HTML
- */
-function escaparHtmlAdmin(texto) {
-    return String(texto ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-/**
- * Muestra el listado de categorías (Administrar categorías)
- */
-function mostrarCategorias() {
-    const contenedor = document.getElementById('listaCategorias');
-    if (!contenedor) return;
-
-    const categorias = productManager.obtenerCategoriasParaSelect();
-
-    if (categorias.length === 0) {
-        contenedor.innerHTML = '<p class="sin-productos">No hay categorías para mostrar</p>';
-        return;
-    }
-
-    contenedor.innerHTML = `
-        <table class="tabla-productos-table">
-            <thead>
-                <tr>
-                    <th>Categoría</th>
-                    <th>Productos</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${categorias.map(categoria => {
-                    const cantidad = productManager
-                        .obtenerTodosProductos()
-                        .filter(p => p.category_id !== null && p.category_id !== undefined &&
-                            String(p.category_id) === String(categoria.id)).length;
-
-                    return `
-                        <tr class="categoria-fila" data-id="${escaparHtmlAdmin(categoria.id)}">
-                            <td class="categoria-nombre">${escaparHtmlAdmin(categoria.label)}</td>
-                            <td class="categoria-cantidad">${cantidad}</td>
-                            <td class="categoria-acciones">
-                                <button type="button" class="btn btn-small btn-delete" data-categoria-id="${escaparHtmlAdmin(categoria.id)}">Eliminar</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('')}
-            </tbody>
-        </table>
-    `;
-
-    contenedor.querySelectorAll('button[data-categoria-id]').forEach(boton => {
-        boton.addEventListener('click', () => eliminarCategoria(boton.dataset.categoriaId));
-    });
-}
-
-/**
- * Elimina una categoría
- */
-async function eliminarCategoria(categoriaId) {
-    const nombre = productManager.obtenerRutaCategoria(categoriaId) || 'esta categoría';
-
-    if (!confirm(`¿Estás seguro de que deseas eliminar la categoría "${nombre}"?`)) {
-        return;
-    }
-
-    try {
-        await productManager.eliminarCategoria(categoriaId);
-
-        // Refrescar selects, listado de categorías y productos (categoría mostrada)
-        llenarSelectCategorias();
-        mostrarCategorias();
-        mostrarProductos();
-
-        mostrarExito('Categoría eliminada correctamente');
-    } catch (error) {
-        console.error('Error al eliminar categoría:', error);
-        mostrarError(`Error al eliminar la categoría: ${error.message}`);
-    }
+    llenarSelectConCategorias('categoria');
+    llenarSelectConCategorias('filtroCategoria');
 }
 
 /**
@@ -525,54 +325,11 @@ async function eliminarProducto(productId) {
     try {
         await productManager.eliminarProducto(productId);
         mostrarProductos();
-        mostrarCategorias();
         mostrarExito('Producto eliminado correctamente');
     } catch (error) {
         console.error('Error al eliminar producto:', error);
         mostrarError('Error al eliminar el producto');
     }
-}
-
-/**
- * Muestra un mensaje de error
- */
-function mostrarError(mensaje) {
-    const alerta = document.createElement('div');
-    alerta.className = 'alerta alerta-error';
-    alerta.textContent = mensaje;
-    document.body.insertBefore(alerta, document.body.firstChild);
-
-    setTimeout(() => {
-        alerta.remove();
-    }, 5000);
-}
-
-/**
- * Muestra un mensaje de éxito
- */
-function mostrarExito(mensaje) {
-    const alerta = document.createElement('div');
-    alerta.className = 'alerta alerta-exito';
-    alerta.textContent = mensaje;
-    document.body.insertBefore(alerta, document.body.firstChild);
-
-    setTimeout(() => {
-        alerta.remove();
-    }, 5000);
-}
-
-/**
- * Muestra un mensaje de advertencia
- */
-function mostrarAdvertencia(mensaje) {
-    const alerta = document.createElement('div');
-    alerta.className = 'alerta alerta-warning';
-    alerta.textContent = mensaje;
-    document.body.insertBefore(alerta, document.body.firstChild);
-
-    setTimeout(() => {
-        alerta.remove();
-    }, 7000);
 }
 
 /**
@@ -603,7 +360,6 @@ async function refrescarProductos() {
         
         // Mostrar productos actualizados
         mostrarProductos();
-        mostrarCategorias();
         console.log('Productos mostrados en la tabla');
     } catch (error) {
         console.error('Error al refrescar productos:', error);
