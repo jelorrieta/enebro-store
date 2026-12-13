@@ -11,6 +11,13 @@ let categoriaSeleccionada = null;
 const categoriasExpandidas = new Set();
 
 /**
+ * Indica si se está en la vista móvil (menú desplegable)
+ */
+function esVistaMovil() {
+    return window.matchMedia('(max-width: 768px)').matches;
+}
+
+/**
  * Escapa texto para insertarlo en HTML
  */
 function escaparHtml(texto) {
@@ -45,7 +52,8 @@ function construirNivelMenu(categorias) {
     return `<ul class="menu-lista">${categorias.map(cat => {
         const tieneHijos = cat.children && cat.children.length > 0;
         const activa = categoriaSeleccionada !== null && String(cat.id) === String(categoriaSeleccionada);
-        const expandida = categoriasExpandidas.has(String(cat.id)) || contieneSeleccion(cat);
+        // En móvil el menú no recuerda la selección: siempre parte en el primer nivel
+        const expandida = categoriasExpandidas.has(String(cat.id)) || (!esVistaMovil() && contieneSeleccion(cat));
 
         return `
             <li class="menu-item ${expandida ? 'expandido' : ''}">
@@ -100,9 +108,11 @@ function renderizarMenuCategorias() {
 function seleccionarCategoria(categoriaId) {
     categoriaSeleccionada = (categoriaId === '' || categoriaId == null) ? null : categoriaId;
 
-    // En móvil el segundo nivel solo se abre con la flecha; en escritorio se mantiene el comportamiento anterior
-    const esMovil = window.matchMedia('(max-width: 768px)').matches;
-    if (categoriaSeleccionada !== null && !esMovil) {
+    // En móvil el segundo nivel solo se abre con la flecha y no se recuerda;
+    // en escritorio se mantiene el comportamiento anterior
+    if (esVistaMovil()) {
+        categoriasExpandidas.clear();
+    } else if (categoriaSeleccionada !== null) {
         categoriasExpandidas.add(String(categoriaSeleccionada));
     }
 
@@ -143,6 +153,9 @@ function configurarMenuCategorias() {
 
     toggle?.addEventListener('click', () => {
         const contenido = document.getElementById('menu-categorias-contenido');
+        // Al abrir o cerrar el menú se reinicia al primer nivel
+        categoriasExpandidas.clear();
+        renderizarMenuCategorias();
         const abierto = contenido.classList.toggle('abierto');
         toggle.setAttribute('aria-expanded', String(abierto));
     });
