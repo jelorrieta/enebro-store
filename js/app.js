@@ -106,7 +106,7 @@ function mostrarProductos() {
 let productosMostrados = [];
 
 // Número de WhatsApp de la tienda
-const WHATSAPP_NUMERO = '56982871670';
+const WHATSAPP_NUMERO = '56931970629';
 
 /**
  * Construye el enlace de WhatsApp con el nombre del producto que está viendo el cliente
