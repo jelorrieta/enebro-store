@@ -20,7 +20,9 @@ async function inicializarAdmin() {
         mostrarUsuarioConectado();
 
         // Cargar categorías y productos
+        console.log('[Categorías][Admin] Cargando categorías...');
         const categorias = await productManager.cargarCategorias();
+        console.log('[Categorías][Admin] Categorías cargadas:', categorias.length);
         const productos = await productManager.cargarProductos();
 
         // Configurar event listeners
@@ -152,13 +154,17 @@ function validarUrlImagenEnTiempoReal(e) {
 function llenarSelectCategorias() {
     const selectCategoria = document.getElementById('categoria');
     const selectFiltro = document.getElementById('filtroCategoria');
-    const categorias = productManager.obtenerCategorias();
+    const categorias = productManager.obtenerCategoriasParaSelect();
+    console.log(`[Categorías][Admin] Llenando selects. Planas: ${productManager.obtenerCategorias().length} | Árbol: ${productManager.obtenerCategoriasTree().length} | Opciones: ${categorias.length}`, categorias);
+    if (!selectCategoria) console.warn('[Categorías][Admin] No se encontró #categoria');
+    if (!selectFiltro) console.warn('[Categorías][Admin] No se encontró #filtroCategoria');
+    if (categorias.length === 0) console.warn('[Categorías][Admin] No hay categorías para mostrar en los selects.');
 
     if (selectCategoria) {
         categorias.forEach(categoria => {
             const option = document.createElement('option');
             option.value = categoria.id;
-            option.textContent = categoria.name;
+            option.textContent = categoria.label;
             selectCategoria.appendChild(option);
         });
     }
@@ -167,7 +173,7 @@ function llenarSelectCategorias() {
         categorias.forEach(categoria => {
             const option = document.createElement('option');
             option.value = categoria.id;
-            option.textContent = categoria.name;
+            option.textContent = categoria.label;
             selectFiltro.appendChild(option);
         });
     }

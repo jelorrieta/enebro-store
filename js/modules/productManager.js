@@ -186,7 +186,9 @@ class ProductManager {
         }
 
         this.productosFiltrados = this.productos.filter(producto => 
-            producto.category_id === categoriaId
+            producto.category_id !== null &&
+            producto.category_id !== undefined &&
+            String(producto.category_id) === String(categoriaId)
         );
 
         return this.productosFiltrados;
@@ -248,7 +250,10 @@ class ProductManager {
      * @param {string} categoriaId - ID de la categoría
      */
     obtenerCategoria(categoriaId) {
-        return this.categorias.find(c => c.id === categoriaId);
+        if (categoriaId === null || categoriaId === undefined) return undefined;
+        const id = String(categoriaId);
+        return this.categorias.find(c => String(c.id) === id)
+            || this.categoriasTree.find(c => String(c.id) === id);
     }
 
     /**
@@ -256,8 +261,33 @@ class ProductManager {
      * @param {string} categoriaId - ID de la categoría
      */
     obtenerNombreCategoria(categoriaId) {
+        const ruta = this.obtenerRutaCategoria(categoriaId);
+        if (ruta) return ruta;
         const categoria = this.obtenerCategoria(categoriaId);
         return categoria ? categoria.name : 'Sin categoría';
+    }
+
+    /**
+     * Obtiene las categorías listas para llenar un <select>, ordenadas jerárquicamente.
+     * Devuelve [{ id, label }]. Si no hay árbol, usa la lista plana.
+     */
+    obtenerCategoriasParaSelect() {
+        if (this.categoriasTree.length === 0) {
+            return this.categorias.map(c => ({ id: c.id, label: c.name }));
+        }
+
+        const resultado = [];
+        const recorrer = (nodos, prefijo) => {
+            nodos.forEach(nodo => {
+                const label = prefijo ? `${prefijo} > ${nodo.name}` : nodo.name;
+                resultado.push({ id: nodo.id, label });
+                if (nodo.children && nodo.children.length > 0) {
+                    recorrer(nodo.children, label);
+                }
+            });
+        };
+        recorrer(this.obtenerArbolCategorias(), '');
+        return resultado;
     }
 
     /**
@@ -311,19 +341,22 @@ class ProductManager {
         }));
 
         const mapa = new Map(
-            categorias.map(c => [c.id, c])
+            categorias.map(c => [String(c.id), c])
         );
 
         const raices = [];
 
         categorias.forEach(categoria => {
-            if (categoria.parent_id === null) {
+            if (categoria.parent_id === null || categoria.parent_id === undefined) {
                 raices.push(categoria);
             } else {
-                const padre = mapa.get(categoria.parent_id);
+                const padre = mapa.get(String(categoria.parent_id));
 
                 if (padre) {
                     padre.children.push(categoria);
+                } else {
+                    // Padre inexistente: se trata como raíz para no perder la categoría
+                    raices.push(categoria);
                 }
             }
         });
@@ -339,13 +372,17 @@ class ProductManager {
     }
     obtenerRutaCategoria(categoriaId) {
         const ruta = [];
-        let categoria = this.categoriasTree.find(c => c.id === categoriaId);
+        if (categoriaId === null || categoriaId === undefined) return '';
+        let categoria = this.categoriasTree.find(c => String(c.id) === String(categoriaId));
+        const visitados = new Set();
 
-        while (categoria) {
+        while (categoria && !visitados.has(String(categoria.id))) {
+            visitados.add(String(categoria.id));
             ruta.unshift(categoria.name);
 
-            categoria = categoria.parent_id
-                ? this.categoriasTree.find(c => c.id === categoria.parent_id)
+            const parentId = categoria.parent_id;
+            categoria = (parentId !== null && parentId !== undefined)
+                ? this.categoriasTree.find(c => String(c.id) === String(parentId))
                 : null;
         }
 
