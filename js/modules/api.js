@@ -55,10 +55,17 @@ async function get_categories() {
         
         const data = await response.json();
         console.log('[Categorías][API] JSON recibido (tipo:', Array.isArray(data) ? 'array' : typeof data, '):', data);
-        if (!Array.isArray(data)) {
-            console.warn('[Categorías][API] La respuesta NO es un array. Se usan categorías por defecto.');
+        // La API devuelve { categorias: [...], categoriasTree: [...] }
+        if (data && typeof data === 'object' && !Array.isArray(data) &&
+            (Array.isArray(data.categorias) || data.categoriasTree)) {
+            console.log('[Categorías][API] Respuesta con estructura { categorias, categoriasTree } aceptada.');
+            return data;
         }
-        return Array.isArray(data) ? data : DEFAULT_CATEGORIES;
+        if (Array.isArray(data)) {
+            return data;
+        }
+        console.warn('[Categorías][API] Formato de respuesta no reconocido. Se usan categorías por defecto.');
+        return DEFAULT_CATEGORIES;
     } catch (error) {
         console.error('[Categorías][API] Error en get_categories (usando categorías por defecto):', error.message, error);
         // Retornar categorías por defecto en caso de error CORS
