@@ -139,6 +139,12 @@ function configurarMenuCategorias() {
             if (categoriasExpandidas.has(id)) {
                 categoriasExpandidas.delete(id);
             } else {
+                // Acordeón: al abrir una categoría se colapsan las demás del mismo nivel (y sus hijas)
+                const item = btnExpandir.closest('.menu-item');
+                item?.parentElement?.querySelectorAll(':scope > .menu-item').forEach(hermano => {
+                    if (hermano === item) return;
+                    hermano.querySelectorAll('[data-expandir]').forEach(b => categoriasExpandidas.delete(b.dataset.expandir));
+                });
                 categoriasExpandidas.add(id);
             }
             renderizarMenuCategorias();
