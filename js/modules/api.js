@@ -106,6 +106,43 @@ async function create_category(name, parentId = null) {
 }
 
 /**
+ * Actualiza una categoría existente
+ * @param {string} categoryId - ID (UUID) de la categoría
+ * @param {string} name - Nuevo nombre de la categoría
+ * @param {string|null} [parentId] - ID (UUID) de la categoría padre
+ * @returns {Promise<Object>} Categoría actualizada
+ */
+async function update_category(categoryId, name, parentId = null) {
+    try {
+        const response = await fetch(`${API_URL}/api/categorias`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                p_id: categoryId,
+                p_name: name,
+                p_parent_id: parentId || null
+            })
+        });
+
+        if (!response.ok) {
+            let detalle = response.statusText;
+            try {
+                const body = await response.json();
+                if (body && body.error) detalle = body.error;
+            } catch (e) { /* respuesta sin JSON */ }
+            throw new Error(`Error al actualizar categoría en API: ${detalle}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error en update_category:', error.message);
+        throw error;
+    }
+}
+
+/**
  * Elimina una categoría
  * @param {string} categoryId - ID (UUID) de la categoría
  * @returns {Promise<Object>} Respuesta del servidor

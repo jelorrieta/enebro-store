@@ -90,6 +90,23 @@ class ProductManager {
     }
 
     /**
+     * Actualiza una categoría y recarga las categorías
+     * @param {string} categoriaId - ID de la categoría
+     * @param {string} nombre - Nuevo nombre
+     * @param {string|null} parentId - ID de la categoría padre (opcional)
+     */
+    async actualizarCategoria(categoriaId, nombre, parentId = null) {
+        try {
+            const resultado = await update_category(categoriaId, nombre, parentId);
+            await this.cargarCategorias();
+            return resultado;
+        } catch (error) {
+            console.error('Error al actualizar categoría:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Elimina una categoría y recarga las categorías
      * @param {string} categoriaId - ID de la categoría
      */

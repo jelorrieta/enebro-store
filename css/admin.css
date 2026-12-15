@@ -127,6 +127,26 @@
     margin-top: var(--spacing-md);
 }
 
+.form-acciones {
+    display: flex;
+    gap: var(--spacing-md);
+    align-items: center;
+    margin-top: var(--spacing-md);
+}
+
+.form-acciones button[type="submit"] {
+    margin-top: 0;
+}
+
+.form-acciones [hidden] {
+    display: none;
+}
+
+.categoria-acciones {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
 /* ===========================
    Filtros
    =========================== */

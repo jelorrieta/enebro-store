@@ -28,7 +28,7 @@
         <main class="admin-main">
             <!-- Sección de Crear Categoría -->
             <section class="admin-section">
-                <h2>Crear Nueva Categoría</h2>
+                <h2 id="tituloFormCategoria">Crear Nueva Categoría</h2>
                 <form id="formCrearCategoria" class="form-crear-producto">
                     <div class="form-row">
                         <div class="form-group">
@@ -44,7 +44,10 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Crear Categoría</button>
+                    <div class="form-acciones">
+                        <button type="submit" id="btnGuardarCategoria" class="btn btn-primary">Crear Categoría</button>
+                        <button type="button" id="btnCancelarEdicion" class="btn btn-secondary" hidden>Cancelar edición</button>
+                    </div>
                 </form>
             </section>
 
@@ -59,9 +62,9 @@
     </div>
 
     <script src="../js/modules/auth.js"></script>
-    <script src="../js/modules/api.js?v=6"></script>
-    <script src="../js/modules/productManager.js?v=6"></script>
-    <script src="../js/admin/admin-common.js?v=6"></script>
-    <script src="../js/admin/categorias.js?v=6"></script>
+    <script src="../js/modules/api.js?v=7"></script>
+    <script src="../js/modules/productManager.js?v=7"></script>
+    <script src="../js/admin/admin-common.js?v=7"></script>
+    <script src="../js/admin/categorias.js?v=7"></script>
 </body>
 </html>
