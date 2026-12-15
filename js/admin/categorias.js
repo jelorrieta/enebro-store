@@ -4,6 +4,7 @@
 
 // ID de la categoría que se está editando (null = modo creación)
 let categoriaEnEdicion = null;
+let panelCategoria = null;
 
 /**
  * Inicializa la página de categorías
@@ -15,15 +16,20 @@ async function inicializarAdminCategorias() {
         mostrarUsuarioConectado();
         configurarLogout();
 
-        const formCategoria = document.getElementById('formCrearCategoria');
-        if (formCategoria) {
-            formCategoria.addEventListener('submit', manejarGuardarCategoria);
-        }
+        panelCategoria = crearPanelLateral(
+            document.getElementById('panelCategoria'),
+            limpiarFormularioCategoria
+        );
 
-        const btnCancelar = document.getElementById('btnCancelarEdicion');
-        if (btnCancelar) {
-            btnCancelar.addEventListener('click', cancelarEdicionCategoria);
-        }
+        document.getElementById('formCrearCategoria').addEventListener('submit', manejarGuardarCategoria);
+        document.getElementById('btnNuevaCategoria').addEventListener('click', abrirNuevaCategoria);
+        document.getElementById('listaCategorias').addEventListener('click', (e) => {
+            const boton = e.target.closest('button[data-accion]');
+            if (!boton) return;
+
+            if (boton.dataset.accion === 'editar') editarCategoria(boton.dataset.id);
+            if (boton.dataset.accion === 'eliminar') eliminarCategoria(boton.dataset.id);
+        });
 
         // Cargar categorías y productos (para contar productos por categoría)
         const categorias = await productManager.cargarCategorias();
@@ -31,6 +37,7 @@ async function inicializarAdminCategorias() {
 
         llenarSelectPadre();
         mostrarCategorias();
+        document.getElementById('btnNuevaCategoria').disabled = false;
 
         if (categorias.length === 0) {
             mostrarAdvertencia('Nota: Trabajando sin conexión a la API. Algunos datos pueden no estar disponibles.');
@@ -72,17 +79,31 @@ function llenarSelectPadre() {
  */
 function actualizarModoFormulario() {
     const enEdicion = categoriaEnEdicion !== null;
-    const titulo = document.getElementById('tituloFormCategoria');
-    const btnGuardar = document.getElementById('btnGuardarCategoria');
-    const btnCancelar = document.getElementById('btnCancelarEdicion');
-
-    if (titulo) titulo.textContent = enEdicion ? 'Editar Categoría' : 'Crear Nueva Categoría';
-    if (btnGuardar) btnGuardar.textContent = enEdicion ? 'Actualizar Categoría' : 'Crear Categoría';
-    if (btnCancelar) btnCancelar.hidden = !enEdicion;
+    document.getElementById('tituloFormCategoria').textContent = enEdicion ? 'Editar categoría' : 'Nueva categoría';
+    document.getElementById('btnGuardarCategoria').textContent = enEdicion ? 'Guardar cambios' : 'Crear categoría';
 }
 
 /**
- * Carga una categoría en el formulario para editarla
+ * Deja el formulario vacío y en modo creación
+ */
+function limpiarFormularioCategoria() {
+    categoriaEnEdicion = null;
+    document.getElementById('formCrearCategoria').reset();
+    document.getElementById('btnGuardarCategoria').disabled = false;
+    llenarSelectPadre();
+    actualizarModoFormulario();
+}
+
+/**
+ * Abre el panel en modo creación
+ */
+function abrirNuevaCategoria() {
+    limpiarFormularioCategoria();
+    panelCategoria.abrir();
+}
+
+/**
+ * Abre el panel con los datos de una categoría
  */
 function editarCategoria(categoriaId) {
     const categoria = productManager.obtenerCategoria(categoriaId);
@@ -92,26 +113,15 @@ function editarCategoria(categoriaId) {
         return;
     }
 
+    limpiarFormularioCategoria();
     categoriaEnEdicion = String(categoria.id);
     llenarSelectPadre();
 
     document.getElementById('categoriaNombre').value = categoria.name || '';
-    document.getElementById('categoriaPadre').value =
-        (categoria.parent_id !== null && categoria.parent_id !== undefined) ? categoria.parent_id : '';
+    document.getElementById('categoriaPadre').value = categoria.parent_id ?? '';
 
     actualizarModoFormulario();
-    document.getElementById('formCrearCategoria').scrollIntoView({ behavior: 'smooth' });
-    document.getElementById('categoriaNombre').focus();
-}
-
-/**
- * Cancela la edición y devuelve el formulario al modo creación
- */
-function cancelarEdicionCategoria() {
-    categoriaEnEdicion = null;
-    document.getElementById('formCrearCategoria').reset();
-    llenarSelectPadre();
-    actualizarModoFormulario();
+    panelCategoria.abrir();
 }
 
 /**
@@ -142,11 +152,8 @@ async function manejarGuardarCategoria(e) {
             await productManager.crearCategoria(nombre, parentId);
         }
 
-        // Volver al modo creación y refrescar select y listado
-        categoriaEnEdicion = null;
-        e.target.reset();
-        llenarSelectPadre();
-        actualizarModoFormulario();
+        // Cerrar el panel y refrescar el listado
+        panelCategoria.cerrar();
         mostrarCategorias();
 
         mostrarExito(enEdicion ? 'Categoría actualizada correctamente' : 'Categoría creada correctamente');
@@ -159,13 +166,21 @@ async function manejarGuardarCategoria(e) {
 }
 
 /**
- * Muestra el listado de categorías (Administrar categorías)
+ * Muestra el listado de categorías como árbol
  */
 function mostrarCategorias() {
     const contenedor = document.getElementById('listaCategorias');
     if (!contenedor) return;
 
-    const categorias = productManager.obtenerCategoriasParaSelect();
+    const categorias = [];
+    const recorrer = (nodos, nivel) => nodos.forEach(nodo => {
+        categorias.push({ id: nodo.id, nombre: nodo.name, nivel });
+        recorrer(nodo.children, nivel + 1);
+    });
+    recorrer(productManager.obtenerArbolCategorias(), 0);
+
+    document.getElementById('contadorCategorias').textContent =
+        `${categorias.length} ${categorias.length === 1 ? 'categoría' : 'categorías'}`;
 
     if (categorias.length === 0) {
         contenedor.innerHTML = '<p class="sin-productos">No hay categorías para mostrar</p>';
@@ -173,12 +188,12 @@ function mostrarCategorias() {
     }
 
     contenedor.innerHTML = `
-        <table class="tabla-productos-table">
+        <table class="admin-tabla">
             <thead>
                 <tr>
                     <th>Categoría</th>
-                    <th>Productos</th>
-                    <th>Acciones</th>
+                    <th class="columna-numero">Productos</th>
+                    <th class="columna-acciones">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -189,29 +204,21 @@ function mostrarCategorias() {
                             String(p.category_id) === String(categoria.id)).length;
 
                     return `
-                        <tr class="categoria-fila" data-id="${escaparHtmlAdmin(categoria.id)}">
-                            <td class="categoria-nombre">${escaparHtmlAdmin(categoria.label)}</td>
-                            <td class="categoria-cantidad">${cantidad}</td>
-                            <td class="categoria-acciones">
-                                <button type="button" class="btn btn-small btn-edit" data-accion="editar" data-categoria-id="${escaparHtmlAdmin(categoria.id)}">Editar</button>
-                                <button type="button" class="btn btn-small btn-delete" data-accion="eliminar" data-categoria-id="${escaparHtmlAdmin(categoria.id)}">Eliminar</button>
+                        <tr>
+                            <td class="columna-principal">
+                                <div class="categoria-nivel" style="--nivel: ${categoria.nivel}">
+                                    ${categoria.nivel > 0 ? '<span class="categoria-rama" aria-hidden="true">└</span>' : ''}
+                                    <span class="${categoria.nivel === 0 ? 'celda-titulo' : ''}">${escaparHtmlAdmin(categoria.nombre)}</span>
+                                </div>
                             </td>
+                            <td class="columna-numero" data-etiqueta="Productos">${cantidad}</td>
+                            <td class="columna-acciones">${botonesDeFila(categoria.id, categoria.nombre)}</td>
                         </tr>
                     `;
                 }).join('')}
             </tbody>
         </table>
     `;
-
-    contenedor.querySelectorAll('button[data-categoria-id]').forEach(boton => {
-        boton.addEventListener('click', () => {
-            if (boton.dataset.accion === 'editar') {
-                editarCategoria(boton.dataset.categoriaId);
-            } else {
-                eliminarCategoria(boton.dataset.categoriaId);
-            }
-        });
-    });
 }
 
 /**
@@ -220,23 +227,18 @@ function mostrarCategorias() {
 async function eliminarCategoria(categoriaId) {
     const nombre = productManager.obtenerRutaCategoria(categoriaId) || 'esta categoría';
 
-    if (!confirm(`¿Estás seguro de que deseas eliminar la categoría "${nombre}"?`)) {
-        return;
-    }
+    const confirmado = await confirmarAccion({
+        titulo: 'Eliminar categoría',
+        mensaje: `¿Seguro que deseas eliminar la categoría "${nombre}"?`,
+        textoConfirmar: 'Eliminar',
+        peligro: true
+    });
+    if (!confirmado) return;
 
     try {
         await productManager.eliminarCategoria(categoriaId);
-
-        // Si se eliminó la categoría que se estaba editando, salir del modo edición
-        if (categoriaEnEdicion !== null && String(categoriaEnEdicion) === String(categoriaId)) {
-            categoriaEnEdicion = null;
-            document.getElementById('formCrearCategoria').reset();
-            actualizarModoFormulario();
-        }
-
         llenarSelectPadre();
         mostrarCategorias();
-
         mostrarExito('Categoría eliminada correctamente');
     } catch (error) {
         console.error('Error al eliminar categoría:', error);

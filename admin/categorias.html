@@ -5,66 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrador de Categorías - Enebro</title>
     <link rel="stylesheet" href="../css/styles.css">
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=8">
 </head>
-<body>
-    <div class="admin-container">
-        <header class="admin-header">
-            <h1>Administrador de Categorías</h1>
-            <nav class="admin-nav">
-                <div class="admin-user-info">
-                    <span id="usuarioConectado" class="usuario-nombre"></span>
-                    <button id="btnLogout" class="btn btn-secondary">Logout</button>
-                </div>
-                <a href="../index.html" class="btn btn-secondary">Volver a Tienda</a>
+<body class="admin-body">
+    <header class="admin-topbar">
+        <div class="admin-topbar-contenido">
+            <a href="index.html" class="admin-marca">
+                <img src="../logo.jpg" alt="Enebro">
+                <span>Admin</span>
+            </a>
+
+            <nav class="admin-menu" aria-label="Menú de administración">
+                <a href="index.html" class="admin-menu-link">Productos</a>
+                <a href="categorias.html" class="admin-menu-link activo" aria-current="page">Categorías</a>
             </nav>
-        </header>
 
-        <nav class="admin-menu" aria-label="Menú de administración">
-            <a href="index.html" class="admin-menu-link">Productos</a>
-            <a href="categorias.html" class="admin-menu-link activo" aria-current="page">Categorías</a>
-        </nav>
+            <div class="admin-cuenta">
+                <span id="usuarioConectado" class="usuario-nombre"></span>
+                <a href="../index.html" class="btn btn-secondary">Ver tienda</a>
+                <button type="button" id="btnLogout" class="btn btn-secondary">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
 
-        <main class="admin-main">
-            <!-- Sección de Crear Categoría -->
-            <section class="admin-section">
-                <h2 id="tituloFormCategoria">Crear Nueva Categoría</h2>
-                <form id="formCrearCategoria" class="form-crear-producto">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="categoriaNombre">Nombre de la Categoría *</label>
-                            <input type="text" id="categoriaNombre" name="categoriaNombre" required>
-                        </div>
+    <main class="admin-main">
+        <div class="pagina-encabezado">
+            <div>
+                <h1>Categorías</h1>
+                <p id="contadorCategorias" aria-live="polite">&nbsp;</p>
+            </div>
+            <button type="button" id="btnNuevaCategoria" class="btn btn-primary" disabled>+ Nueva categoría</button>
+        </div>
 
-                        <div class="form-group">
-                            <label for="categoriaPadre">Categoría Padre</label>
-                            <select id="categoriaPadre" name="categoriaPadre">
-                                <option value="">Sin padre (categoría raíz)</option>
-                            </select>
-                        </div>
-                    </div>
+        <section class="admin-panel">
+            <div id="listaCategorias">
+                <p class="cargando">Cargando categorías...</p>
+            </div>
+        </section>
+    </main>
 
-                    <div class="form-acciones">
-                        <button type="submit" id="btnGuardarCategoria" class="btn btn-primary">Crear Categoría</button>
-                        <button type="button" id="btnCancelarEdicion" class="btn btn-secondary" hidden>Cancelar edición</button>
-                    </div>
-                </form>
-            </section>
+    <dialog id="panelCategoria" class="panel-lateral" aria-labelledby="tituloFormCategoria">
+        <form id="formCrearCategoria">
+            <div class="panel-cabecera">
+                <h2 id="tituloFormCategoria">Nueva categoría</h2>
+                <button type="button" class="btn btn-icono" data-cerrar-panel aria-label="Cerrar">✕</button>
+            </div>
 
-            <!-- Sección de Administrar Categorías -->
-            <section class="admin-section">
-                <h2>Administrar categorías</h2>
-                <div id="listaCategorias" class="tabla-productos">
-                    <p class="cargando">Cargando categorías...</p>
+            <div class="panel-cuerpo">
+                <div class="form-group">
+                    <label for="categoriaNombre">Nombre de la categoría *</label>
+                    <input type="text" id="categoriaNombre" name="categoriaNombre" required autofocus>
                 </div>
-            </section>
-        </main>
-    </div>
+
+                <div class="form-group">
+                    <label for="categoriaPadre">Categoría padre</label>
+                    <select id="categoriaPadre" name="categoriaPadre">
+                        <option value="">Sin padre (categoría raíz)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-pie">
+                <button type="button" class="btn btn-secondary" data-cerrar-panel>Cancelar</button>
+                <button type="submit" id="btnGuardarCategoria" class="btn btn-primary">Crear categoría</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="../js/modules/auth.js"></script>
     <script src="../js/modules/api.js?v=7"></script>
     <script src="../js/modules/productManager.js?v=7"></script>
-    <script src="../js/admin/admin-common.js?v=7"></script>
-    <script src="../js/admin/categorias.js?v=7"></script>
+    <script src="../js/admin/admin-common.js?v=8"></script>
+    <script src="../js/admin/categorias.js?v=8"></script>
 </body>
 </html>

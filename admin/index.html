@@ -5,117 +5,133 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administrador de Productos - Enebro</title>
     <link rel="stylesheet" href="../css/styles.css">
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=8">
 </head>
-<body>
-    <div class="admin-container">
-        <header class="admin-header">
-            <h1>Administrador de Productos</h1>
-            <nav class="admin-nav">
-                <div class="admin-user-info">
-                    <span id="usuarioConectado" class="usuario-nombre"></span>
-                    <button id="btnLogout" class="btn btn-secondary">Logout</button>
-                </div>
-                <a href="../index.html" class="btn btn-secondary">Volver a Tienda</a>
+<body class="admin-body">
+    <header class="admin-topbar">
+        <div class="admin-topbar-contenido">
+            <a href="index.html" class="admin-marca">
+                <img src="../logo.jpg" alt="Enebro">
+                <span>Admin</span>
+            </a>
+
+            <nav class="admin-menu" aria-label="Menú de administración">
+                <a href="index.html" class="admin-menu-link activo" aria-current="page">Productos</a>
+                <a href="categorias.html" class="admin-menu-link">Categorías</a>
             </nav>
-        </header>
 
-        <nav class="admin-menu" aria-label="Menú de administración">
-            <a href="index.html" class="admin-menu-link activo" aria-current="page">Productos</a>
-            <a href="categorias.html" class="admin-menu-link">Categorías</a>
-        </nav>
+            <div class="admin-cuenta">
+                <span id="usuarioConectado" class="usuario-nombre"></span>
+                <a href="../index.html" class="btn btn-secondary">Ver tienda</a>
+                <button type="button" id="btnLogout" class="btn btn-secondary">Cerrar sesión</button>
+            </div>
+        </div>
+    </header>
 
-        <main class="admin-main">
-            <!-- Sección de Crear Producto -->
-            <section class="admin-section">
-                <h2>Crear Nuevo Producto</h2>
-                <form id="formCrearProducto" class="form-crear-producto">
+    <main class="admin-main">
+        <div class="pagina-encabezado">
+            <div>
+                <h1>Productos</h1>
+                <p id="contadorProductos" aria-live="polite">&nbsp;</p>
+            </div>
+            <button type="button" id="btnNuevoProducto" class="btn btn-primary" disabled>+ Nuevo producto</button>
+        </div>
+
+        <section class="admin-panel">
+            <div class="filtros">
+                <input type="search" id="buscar" class="input-buscar" placeholder="Buscar por nombre, descripción o SKU" aria-label="Buscar productos">
+                <select id="filtroCategoria" class="select-filtro" aria-label="Filtrar por categoría">
+                    <option value="">Todas las categorías</option>
+                </select>
+            </div>
+
+            <div id="listaProductos">
+                <p class="cargando">Cargando productos...</p>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="panelProducto" class="panel-lateral" aria-labelledby="tituloFormProducto">
+        <form id="formCrearProducto">
+            <div class="panel-cabecera">
+                <h2 id="tituloFormProducto">Nuevo producto</h2>
+                <button type="button" class="btn btn-icono" data-cerrar-panel aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="panel-cuerpo">
+                <div class="form-group">
+                    <label for="nombre">Nombre del producto *</label>
+                    <input type="text" id="nombre" name="nombre" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="4"></textarea>
+                </div>
+
+                <div class="form-row">
                     <div class="form-group">
-                        <label for="nombre">Nombre del Producto *</label>
-                        <input type="text" id="nombre" name="nombre" required>
+                        <label for="precio">Precio *</label>
+                        <input type="number" id="precio" name="precio" step="0.01" min="0" inputmode="decimal" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="descripcion">Descripción</label>
-                        <textarea id="descripcion" name="descripcion" rows="4"></textarea>
+                        <label for="sku">SKU</label>
+                        <input type="text" id="sku" name="sku">
                     </div>
+                </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="precio">Precio *</label>
-                            <input type="number" id="precio" name="precio" step="0.01" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="sku">SKU</label>
-                            <input type="text" id="sku" name="sku">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="categoria">Categoría</label>
-                            <select id="categoria" name="categoria">
-                                <option value="">Seleccionar categoría</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="imagen">URL de Imagen</label>
-                            <input type="url" id="imagen" name="imagen" placeholder="https://ik.imagekit.io/4uoe6xnkb/...">
-                            <small id="imagenValidacion" class="validacion-imagen"></small>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="imagenArchivo">Subir Imagen a ImageKit</label>
-                        <div class="upload-container">
-                            <input type="file" id="imagenArchivo" name="imagenArchivo" accept="image/*" class="input-archivo">
-                            <button type="button" id="btnSubirImagen" class="btn btn-secondary">Subir Imagen</button>
-                            <span id="estadoUpload" class="estado-upload"></span>
-                        </div>
-                        <div id="previewImagen" class="preview-imagen"></div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="aromas">Aromas (separados por coma)</label>
-                            <input type="text" id="aromas" name="aromas" placeholder="Ej: Lavanda, Eucalipto">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="colores">Colores (separados por coma)</label>
-                            <input type="text" id="colores" name="colores" placeholder="Ej: Blanco, Azul">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Crear Producto</button>
-                </form>
-            </section>
-
-            <!-- Sección de Listado de Productos -->
-            <section class="admin-section">
-                <h2>Listado de Productos</h2>
-                
-                <div class="filtros">
-                    <input type="text" id="buscar" placeholder="Buscar productos..." class="input-buscar">
-                    <select id="filtroCategoria" class="select-filtro">
-                        <option value="">Todas las categorías</option>
+                <div class="form-group">
+                    <label for="categoria">Categoría</label>
+                    <select id="categoria" name="categoria">
+                        <option value="">Seleccionar categoría</option>
                     </select>
                 </div>
 
-                <div id="listaProductos" class="tabla-productos">
-                    <p class="cargando">Cargando productos...</p>
+                <div class="form-group">
+                    <label for="imagenArchivo">Imagen</label>
+                    <div id="zonaImagen" class="zona-imagen">
+                        <div id="previewImagen" class="preview-imagen"></div>
+                        <div class="zona-imagen-controles">
+                            <input type="file" id="imagenArchivo" accept="image/*" class="input-archivo">
+                            <div class="upload-container">
+                                <button type="button" id="btnSubirImagen" class="btn btn-secondary">Subir imagen</button>
+                                <span id="estadoUpload" class="estado-upload" aria-live="polite"></span>
+                            </div>
+                            <span class="ayuda">Elige o arrastra un archivo (máx. 5 MB) y súbelo.</span>
+                        </div>
+                    </div>
+                    <input type="url" id="imagen" name="imagen" placeholder="o pega la URL: https://ik.imagekit.io/4uoe6xnkb/..." aria-label="URL de imagen">
+                    <small id="imagenValidacion" class="validacion-imagen"></small>
                 </div>
-            </section>
-        </main>
-    </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="aromas">Aromas</label>
+                        <input type="text" id="aromas" name="aromas" placeholder="Lavanda, Eucalipto">
+                        <span class="ayuda">Separados por coma</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="colores">Colores</label>
+                        <input type="text" id="colores" name="colores" placeholder="Blanco, Azul">
+                        <span class="ayuda">Separados por coma</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-pie">
+                <button type="button" class="btn btn-secondary" data-cerrar-panel>Cancelar</button>
+                <button type="submit" id="btnGuardarProducto" class="btn btn-primary">Crear producto</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="../js/modules/auth.js"></script>
     <script src="../js/modules/api.js?v=7"></script>
     <script src="../js/modules/productManager.js?v=7"></script>
     <script src="../js/modules/imageKit.js"></script>
-    <script src="../js/admin/admin-common.js?v=7"></script>
-    <script src="../js/admin/admin.js?v=7"></script>
+    <script src="../js/admin/admin-common.js?v=8"></script>
+    <script src="../js/admin/admin.js?v=8"></script>
 </body>
 </html>
